@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daymark | KRA workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">✦</span><span>daymark</span></div>
+      <div class="profile-card">
+        <div class="avatar">CA</div>
+        <div><strong>My workspace</strong><span>Personal KRA tracker</span></div>
+        <button class="icon-button" aria-label="Workspace options">•••</button>
+      </div>
+      <nav class="nav-list" aria-label="Main navigation">
+        <button class="nav-item active"><span>▦</span> Overview</button>
+        <button class="nav-item"><span>✎</span> Daily log</button>
+        <button class="nav-item"><span>◎</span> KRAs <b>4</b></button>
+        <button class="nav-item"><span>⌁</span> Insights</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="focus-note"><span class="tiny-spark">✦</span><strong>Small steps, visible progress.</strong><p>Keep your daily record honest and useful.</p></div>
+        <button class="nav-item"><span>⚙</span> Settings</button>
+        <div class="sidebar-footer">DAYMARK <span>v1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">✦</span> daymark</div>
+        <div class="breadcrumb">My workspace <span>/</span> <strong>Overview</strong></div>
+        <div class="top-actions"><button class="date-button" id="todayButton">◷ <span id="todayLabel">Today, 22 Aug</span></button><button class="avatar small">CA</button></div>
+      </header>
+
+      <section class="page-intro">
+        <div><p class="eyebrow">SATURDAY, AUGUST 22, 2026</p><h1>Good morning, <em>Chandni.</em></h1><p class="intro-copy">A clear view of what you’ve moved forward this week.</p></div>
+        <button class="primary-button" id="focusLogButton"><span>＋</span> Log today’s work</button>
+      </section>
+
+      <section class="metric-grid" aria-label="Progress summary">
+        <article class="metric-card accent-coral"><div class="metric-top"><span>WEEKLY COMPLETION</span><span class="metric-icon">↗</span></div><div class="metric-value" id="completionMetric">78%</div><div class="metric-foot"><span class="trend-up">↑ 12%</span> vs last week</div></article>
+        <article class="metric-card accent-yellow"><div class="metric-top"><span>WORK LOGGED</span><span class="metric-icon">◷</span></div><div class="metric-value" id="hoursMetric">24.5<span>h</span></div><div class="metric-foot">of 32h weekly target</div></article>
+        <article class="metric-card accent-teal"><div class="metric-top"><span>STREAK</span><span class="metric-icon">✦</span></div><div class="metric-value" id="streakMetric">6<span> days</span></div><div class="metric-foot">Personal best: 9 days</div></article>
+      </section>
+
+      <div class="dashboard-grid">
+        <section class="panel log-panel" id="logPanel">
+          <div class="panel-heading"><div><p class="eyebrow">QUICK CAPTURE</p><h2>What did you move forward?</h2></div><span class="live-dot">● Live log</span></div>
+          <form id="workForm">
+            <label>WORK DONE <textarea id="workInput" placeholder="Describe the work, outcome, or progress..." required></textarea></label>
+            <div class="form-row"><label>KEY RESULT <select id="kraInput"><option value="Delivery & execution">Delivery & execution</option><option value="Customer experience">Customer experience</option><option value="Process improvement">Process improvement</option><option value="Learning & growth">Learning & growth</option></select></label><label>TIME SPENT <div class="time-input"><input id="hoursInput" type="number" min="0.25" max="24" step="0.25" placeholder="0.0" required><span>hours</span></div></label></div>
+            <div class="form-bottom"><span class="tip">⌘ Enter to save quickly</span><button class="primary-button" type="submit">Save work <span>→</span></button></div>
+          </form>
+        </section>
+
+        <section class="panel kra-panel"><div class="panel-heading"><div><p class="eyebrow">THIS WEEK</p><h2>KRA progress</h2></div><button class="text-button">View all <span>→</span></button></div><div class="kra-list"><div class="kra-row"><div class="kra-title"><span class="kra-dot coral"></span><span>Delivery & execution<small>8 of 10 outcomes</small></span><strong>80%</strong></div><div class="progress"><i style="width:80%"></i></div></div><div class="kra-row"><div class="kra-title"><span class="kra-dot teal"></span><span>Customer experience<small>6 of 8 outcomes</small></span><strong>75%</strong></div><div class="progress"><i class="teal-fill" style="width:75%"></i></div></div><div class="kra-row"><div class="kra-title"><span class="kra-dot yellow"></span><span>Process improvement<small>4 of 6 outcomes</small></span><strong>67%</strong></div><div class="progress"><i class="yellow-fill" style="width:67%"></i></div></div><div class="kra-row"><div class="kra-title"><span class="kra-dot blue"></span><span>Learning & growth<small>3 of 4 outcomes</small></span><strong>75%</strong></div><div class="progress"><i class="blue-fill" style="width:75%"></i></div></div></div></section>
+      </div>
+
+      <div class="lower-grid">
+        <section class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">WORK RHYTHM</p><h2>Hours by day</h2></div><span class="week-label">Aug 17–23 <span>⌄</span></span></div><div class="chart-wrap"><div class="chart-y"><span>8h</span><span>4h</span><span>0h</span></div><div class="bar-chart"><div class="grid-line top"></div><div class="grid-line middle"></div><div class="grid-line bottom"></div><div class="bar-group"><div class="bar" style="height:70%"><span>5.6</span></div><small>MON</small></div><div class="bar-group"><div class="bar" style="height:88%"><span>7.0</span></div><small>TUE</small></div><div class="bar-group"><div class="bar" style="height:61%"><span>4.9</span></div><small>WED</small></div><div class="bar-group"><div class="bar" style="height:76%"><span>6.1</span></div><small>THU</small></div><div class="bar-group"><div class="bar active-bar" style="height:40%"><span id="todayBarValue">3.2</span></div><small>FRI</small></div><div class="bar-group"><div class="bar empty-bar" style="height:12%"><span>—</span></div><small>SAT</small></div><div class="bar-group"><div class="bar empty-bar" style="height:12%"><span>—</span></div><small>SUN</small></div></div></div></section>
+        <section class="panel activity-panel"><div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Your work, in context</h2></div><button class="filter-button" id="filterButton">All <span>⌄</span></button></div><div class="activity-list" id="activityList"></div><button class="full-history" id="historyButton">Open full daily log <span>→</span></button></section>
+      </div>
+      <footer class="page-footer"><span>DAYMARK / YOUR DAILY RECORD</span><span>Last synced just now</span></footer>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

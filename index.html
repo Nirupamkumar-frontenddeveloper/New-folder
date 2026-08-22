@@ -10,19 +10,47 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="brand auth-brand"><span class="brand-mark">✦</span><span>daymark</span></div>
+      <p class="eyebrow">YOUR PRIVATE KRA WORKSPACE</p>
+      <h1 id="authTitle">Welcome back.</h1>
+      <p class="auth-copy" id="authCopy">Sign in to continue logging your daily progress.</p>
+      <form id="authForm">
+        <label>EMAIL<input id="emailInput" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <label>PASSWORD<input id="passwordInput" type="password" minlength="6" autocomplete="current-password" required placeholder="At least 6 characters"></label>
+        <button class="primary-button auth-submit" type="submit" id="authSubmit">Sign in <span>→</span></button>
+      </form>
+      <p class="auth-error" id="authError" role="alert"></p>
+      <button class="auth-switch" id="authSwitch" type="button">Need an account? Create one</button>
+    </div>
+  </section>
+  <section class="setup-screen" id="setupScreen">
+    <div class="setup-card">
+      <span class="setup-spark">✦</span>
+      <p class="eyebrow">ONE LAST STEP</p>
+      <h1>Set up your workspace.</h1>
+      <p>Choose a username for your personal KRA record.</p>
+      <form id="setupForm"><label>USERNAME<input id="usernameInput" required minlength="3" maxlength="24" pattern="[-A-Za-z0-9_]+" placeholder="e.g. chandni"></label><button class="primary-button" type="submit">Save username <span>→</span></button></form>
+      <p class="auth-error" id="setupError" role="alert"></p>
+    </div>
+  </section>
+  <section class="setup-screen" id="kraScreen">
+    <div class="setup-card"><button class="modal-close" id="kraClose" type="button">×</button><p class="eyebrow">YOUR WORK AREAS</p><h1>Add a KRA.</h1><p>Give the result a clear name so daily work can roll up to it.</p><form id="kraForm"><label>KRA NAME<input id="kraNameInput" required maxlength="60" placeholder="e.g. Delivery &amp; execution"></label><label>KRA DATE<input id="kraDateInput" type="date" required></label><button class="primary-button" type="submit">Add KRA <span>→</span></button></form><p class="auth-error" id="kraError" role="alert"></p></div>
+  </section>
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand"><span class="brand-mark">✦</span><span>daymark</span></div>
       <div class="profile-card">
         <div class="avatar">CA</div>
-        <div><strong>My workspace</strong><span>Personal KRA tracker</span></div>
+        <div><strong id="workspaceUsername">My workspace</strong><span>Personal KRA tracker</span></div>
         <button class="icon-button" aria-label="Workspace options">•••</button>
       </div>
       <nav class="nav-list" aria-label="Main navigation">
-        <button class="nav-item active"><span>▦</span> Overview</button>
-        <button class="nav-item"><span>✎</span> Daily log</button>
-        <button class="nav-item"><span>◎</span> KRAs <b>4</b></button>
-        <button class="nav-item"><span>⌁</span> Insights</button>
+        <button class="nav-item active" id="overviewNav"><span>▦</span> Overview</button>
+        <button class="nav-item" id="dailyNav"><span>✎</span> Daily log</button>
+        <button class="nav-item" id="krasNav"><span>◎</span> KRAs <b id="kraCount">0</b></button>
+        <button class="nav-item" id="insightsNav"><span>⌁</span> Insights</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="focus-note"><span class="tiny-spark">✦</span><strong>Small steps, visible progress.</strong><p>Keep your daily record honest and useful.</p></div>
@@ -35,40 +63,47 @@
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-mark">✦</span> daymark</div>
         <div class="breadcrumb">My workspace <span>/</span> <strong>Overview</strong></div>
-        <div class="top-actions"><button class="date-button" id="todayButton">◷ <span id="todayLabel">Today, 22 Aug</span></button><button class="avatar small">CA</button></div>
+        <div class="top-actions"><button class="date-button" id="todayButton">◷ <span id="todayLabel">Today, 22 Aug</span></button><div class="user-menu-wrap"><button class="avatar small" id="userAvatar" title="Account menu">CA</button><div class="user-menu" id="userMenu"><button id="logoutButton">↪ Log out</button><div class="menu-label">THEME</div><button class="theme-choice" data-theme="day">● Daylight</button><button class="theme-choice" data-theme="mint">● Mint</button><button class="theme-choice" data-theme="ink">● Ink</button></div></div></div>
       </header>
 
-      <section class="page-intro">
-        <div><p class="eyebrow">SATURDAY, AUGUST 22, 2026</p><h1>Good morning, <em>Chandni.</em></h1><p class="intro-copy">A clear view of what you’ve moved forward this week.</p></div>
+      <section class="page-intro" id="pageIntro">
+        <div><p class="eyebrow">SATURDAY, AUGUST 22, 2026</p><h1>Good morning, <em id="greetingUsername">there.</em></h1><p class="intro-copy">A clear view of what you’ve moved forward this week.</p></div>
         <button class="primary-button" id="focusLogButton"><span>＋</span> Log today’s work</button>
       </section>
 
-      <section class="metric-grid" aria-label="Progress summary">
-        <article class="metric-card accent-coral"><div class="metric-top"><span>WEEKLY COMPLETION</span><span class="metric-icon">↗</span></div><div class="metric-value" id="completionMetric">78%</div><div class="metric-foot"><span class="trend-up">↑ 12%</span> vs last week</div></article>
-        <article class="metric-card accent-yellow"><div class="metric-top"><span>WORK LOGGED</span><span class="metric-icon">◷</span></div><div class="metric-value" id="hoursMetric">24.5<span>h</span></div><div class="metric-foot">of 32h weekly target</div></article>
+      <section class="metric-grid" id="overviewMetrics" aria-label="Progress summary">
+        <article class="metric-card accent-coral"><div class="metric-top"><span>WEEKLY COMPLETION</span><span class="metric-icon">↗</span></div><div class="metric-value" id="completionMetric">0%</div><div class="metric-foot">Based on 45h weekly target</div></article>
+        <article class="metric-card accent-yellow"><div class="metric-top"><span>WORK LOGGED</span><span class="metric-icon">◷</span></div><div class="metric-value" id="hoursMetric">0.0<span>h</span></div><div class="metric-foot">of 45h weekly target</div></article>
         <article class="metric-card accent-teal"><div class="metric-top"><span>STREAK</span><span class="metric-icon">✦</span></div><div class="metric-value" id="streakMetric">6<span> days</span></div><div class="metric-foot">Personal best: 9 days</div></article>
       </section>
 
-      <div class="dashboard-grid">
+      <div class="dashboard-grid" id="overviewDashboard">
         <section class="panel log-panel" id="logPanel">
           <div class="panel-heading"><div><p class="eyebrow">QUICK CAPTURE</p><h2>What did you move forward?</h2></div><span class="live-dot">● Live log</span></div>
           <form id="workForm">
             <label>WORK DONE <textarea id="workInput" placeholder="Describe the work, outcome, or progress..." required></textarea></label>
-            <div class="form-row"><label>KEY RESULT <select id="kraInput"><option value="Delivery & execution">Delivery & execution</option><option value="Customer experience">Customer experience</option><option value="Process improvement">Process improvement</option><option value="Learning & growth">Learning & growth</option></select></label><label>TIME SPENT <div class="time-input"><input id="hoursInput" type="number" min="0.25" max="24" step="0.25" placeholder="0.0" required><span>hours</span></div></label></div>
+            <div class="form-row"><label>KEY RESULT <select id="kraInput"><option value="">No KRA - general work</option></select></label><label>TIME SPENT <div class="time-input"><input id="hoursInput" type="number" min="0.25" max="24" step="0.25" placeholder="0.0" required><span>hours</span></div></label></div><label class="work-date-field">WORK DATE<input id="workDateInput" type="date" required></label>
             <div class="form-bottom"><span class="tip">⌘ Enter to save quickly</span><button class="primary-button" type="submit">Save work <span>→</span></button></div>
           </form>
         </section>
 
-        <section class="panel kra-panel"><div class="panel-heading"><div><p class="eyebrow">THIS WEEK</p><h2>KRA progress</h2></div><button class="text-button">View all <span>→</span></button></div><div class="kra-list"><div class="kra-row"><div class="kra-title"><span class="kra-dot coral"></span><span>Delivery & execution<small>8 of 10 outcomes</small></span><strong>80%</strong></div><div class="progress"><i style="width:80%"></i></div></div><div class="kra-row"><div class="kra-title"><span class="kra-dot teal"></span><span>Customer experience<small>6 of 8 outcomes</small></span><strong>75%</strong></div><div class="progress"><i class="teal-fill" style="width:75%"></i></div></div><div class="kra-row"><div class="kra-title"><span class="kra-dot yellow"></span><span>Process improvement<small>4 of 6 outcomes</small></span><strong>67%</strong></div><div class="progress"><i class="yellow-fill" style="width:67%"></i></div></div><div class="kra-row"><div class="kra-title"><span class="kra-dot blue"></span><span>Learning & growth<small>3 of 4 outcomes</small></span><strong>75%</strong></div><div class="progress"><i class="blue-fill" style="width:75%"></i></div></div></div></section>
+        <section class="panel kra-panel"><div class="panel-heading"><div><p class="eyebrow">THIS WEEK</p><h2>KRA progress</h2></div><button class="text-button" id="addKraButton" type="button">＋ Add KRA</button></div><div class="kra-list" id="kraList"><p class="empty-state">Create your first KRA to start tracking outcomes.</p></div></section>
       </div>
 
-      <div class="lower-grid">
-        <section class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">WORK RHYTHM</p><h2>Hours by day</h2></div><span class="week-label">Aug 17–23 <span>⌄</span></span></div><div class="chart-wrap"><div class="chart-y"><span>8h</span><span>4h</span><span>0h</span></div><div class="bar-chart"><div class="grid-line top"></div><div class="grid-line middle"></div><div class="grid-line bottom"></div><div class="bar-group"><div class="bar" style="height:70%"><span>5.6</span></div><small>MON</small></div><div class="bar-group"><div class="bar" style="height:88%"><span>7.0</span></div><small>TUE</small></div><div class="bar-group"><div class="bar" style="height:61%"><span>4.9</span></div><small>WED</small></div><div class="bar-group"><div class="bar" style="height:76%"><span>6.1</span></div><small>THU</small></div><div class="bar-group"><div class="bar active-bar" style="height:40%"><span id="todayBarValue">3.2</span></div><small>FRI</small></div><div class="bar-group"><div class="bar empty-bar" style="height:12%"><span>—</span></div><small>SAT</small></div><div class="bar-group"><div class="bar empty-bar" style="height:12%"><span>—</span></div><small>SUN</small></div></div></div></section>
+      <div class="lower-grid" id="overviewLower">
+        <section class="panel chart-panel"><div class="panel-heading"><div><p class="eyebrow">WORK RHYTHM</p><h2>Hours by day</h2></div><span class="week-label">9h × 5 days <span>⌄</span></span></div><div class="chart-wrap"><div class="chart-y"><span>9h</span><span>4.5h</span><span>0h</span></div><div class="bar-chart"><div class="grid-line top"></div><div class="grid-line middle"></div><div class="grid-line bottom"></div><div class="bar-group"><div class="bar" style="height:70%"><span>5.6</span></div><small>MON</small></div><div class="bar-group"><div class="bar" style="height:88%"><span>7.0</span></div><small>TUE</small></div><div class="bar-group"><div class="bar" style="height:61%"><span>4.9</span></div><small>WED</small></div><div class="bar-group"><div class="bar" style="height:76%"><span>6.1</span></div><small>THU</small></div><div class="bar-group"><div class="bar active-bar" style="height:40%"><span id="todayBarValue">3.2</span></div><small>FRI</small></div></div></div></section>
         <section class="panel activity-panel"><div class="panel-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Your work, in context</h2></div><button class="filter-button" id="filterButton">All <span>⌄</span></button></div><div class="activity-list" id="activityList"></div><button class="full-history" id="historyButton">Open full daily log <span>→</span></button></section>
       </div>
+      <section class="panel dynamic-view" id="dynamicView" hidden></section>
       <footer class="page-footer"><span>DAYMARK / YOUR DAILY RECORD</span><span>Last synced just now</span></footer>
     </main>
   </div>
-  <script src="app.js"></script>
+  <style>
+    .setup-screen{position:fixed;inset:0;z-index:12;display:none;align-items:center;justify-content:center;padding:24px;background:#202a29aa}.setup-screen.visible{display:flex}.setup-card{position:relative;width:min(100%,410px);padding:38px;border-radius:8px;background:#fff;box-shadow:0 25px 70px #101b1a55}.setup-card h1{margin:2px 0 8px;font:600 30px 'Space Grotesk',sans-serif;letter-spacing:-1.2px}.setup-card>p:not(.eyebrow):not(.auth-error){margin:0 0 28px;color:#7d8581;font-size:12px}.setup-card form .primary-button{width:100%;margin-top:22px}.setup-spark{display:block;margin-bottom:24px;color:#f2c95c;font-size:24px}.modal-close{position:absolute;top:16px;right:18px;background:transparent;color:#7d8581;font-size:24px}.kra-row{margin-bottom:18px}.kra-row:last-child{margin-bottom:0}
+    .user-menu-wrap{position:relative}.user-menu{position:absolute;right:0;top:46px;z-index:8;display:none;width:175px;padding:8px;border:1px solid #e3e8e3;border-radius:6px;background:#fff;box-shadow:0 14px 32px #1d27251c}.user-menu.open{display:block}.user-menu button{display:block;width:100%;padding:9px 10px;border-radius:4px;background:transparent;color:#4d5953;text-align:left;font-size:11px}.user-menu button:hover{background:#f4f7f4;color:#c95442}.user-menu .menu-label{padding:10px 10px 4px;color:#a0a8a3;font-size:8px;font-weight:700;letter-spacing:1.2px}.theme-choice[data-theme=day]{color:#c95442}.theme-choice[data-theme=mint]{color:#4d9e8f}.theme-choice[data-theme=ink]{color:#657bb0}.dynamic-view{margin-top:13px}.dynamic-view[hidden]{display:none}.dynamic-view h2{margin:0}.view-toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}.data-table{width:100%;border-collapse:collapse}.data-table th{padding:0 10px 12px;color:#a0a8a3;text-align:left;font-size:9px;letter-spacing:1px}.data-table td{padding:14px 10px;border-top:1px solid #edf0ed;color:#4d5953;font-size:12px}.data-table td:first-child{padding-left:0;color:var(--ink);font-weight:600}.insight-grid,.daily-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.insight-box,.daily-stat{padding:18px;border-radius:5px;background:#f4f7f4}.insight-box strong,.daily-stat strong{display:block;margin-top:9px;font:600 25px 'Space Grotesk',sans-serif}.insight-box span,.daily-stat span{color:#8b9690;font-size:10px}.daily-table-wrap{margin-top:24px;overflow-x:auto}.back-link{padding:0;background:transparent;color:#c95442;font-size:11px;font-weight:700}.theme-mint{--paper:#eef8f4;--coral:#208d7a;--coral-dark:#176b5c;--dark:#173d39;--line:#d5e9e1}.theme-ink{--paper:#eef1f8;--coral:#526da8;--coral-dark:#3d568d;--dark:#202842;--line:#dce2f0}
+  </style>
+  <style>@media(max-width:650px){.daily-summary{grid-template-columns:1fr}.data-table{min-width:620px}.view-toolbar{align-items:flex-start;gap:12px}}</style>
+  <style>.kra-dashboard{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}.kra-detail{padding:20px;border:1px solid #e3e8e3;border-radius:6px;background:#fbfcfa}.kra-detail-head{display:flex;align-items:center;justify-content:space-between}.kra-detail-head>div{display:flex;align-items:center;gap:9px}.kra-detail h3{margin:0;font:600 15px 'Space Grotesk',sans-serif}.kra-detail-head>strong{color:#c95442;font-size:13px}.kra-detail>p{margin:8px 0 15px;color:#8b9690;font-size:11px}.kra-detail ul{margin:0;padding:0;list-style:none}.kra-detail li{display:flex;gap:12px;justify-content:space-between;padding:10px 0;border-top:1px solid #e8eeea;color:#4d5953;font-size:11px}.kra-detail li b{color:#7c8781;white-space:nowrap}.period-tabs{display:flex;width:max-content;margin-bottom:22px;padding:3px;border-radius:5px;background:#f0f3ef}.period-tabs button{padding:8px 15px;border-radius:3px;background:transparent;color:#8b9690;font-size:11px}.period-tabs button.selected{background:#fff;color:#c95442;box-shadow:0 2px 7px #1d272510;font-weight:700}.section-label{margin:28px 0 12px;font:600 14px 'Space Grotesk',sans-serif}.insight-table{border-top:1px solid #e3e8e3}.insight-row{display:grid;grid-template-columns:1fr 75px 1fr;gap:18px;align-items:center;padding:15px 0;border-bottom:1px solid #edf0ed}.insight-row span b,.insight-row span small{display:block}.insight-row span b{font-size:12px}.insight-row span small{margin-top:4px;color:#99a39d;font-size:10px}.insight-row>strong{text-align:right;color:#4d5953;font-size:12px}.insight-row .progress{margin:0}@media(max-width:650px){.kra-dashboard{grid-template-columns:1fr}.insight-row{grid-template-columns:1fr 55px}.insight-row .progress{grid-column:1/-1}}</style>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

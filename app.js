@@ -22,9 +22,36 @@ const hoursInput = document.getElementById('hoursInput');
 const authForm = document.getElementById('authForm');
 const authError = document.getElementById('authError');
 const kraSelect = document.getElementById('kraInput');
+const attendanceStatus = document.getElementById('attendanceStatus');
+const attendanceTimer = document.getElementById('attendanceTimer');
+const clockInButton = document.getElementById('clockInButton');
+const clockOutButton = document.getElementById('clockOutButton');
+document.getElementById('attendanceDateLabel').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+let todayAttendance;
+let attendanceTimerId;
 document.getElementById('authSwitch').style.display = 'none';
 const dynamicView = document.getElementById('dynamicView');
 const navItems = document.querySelectorAll('.nav-item[id$="Nav"]');
+const mobileMenuButton = document.createElement('button');
+mobileMenuButton.className = 'mobile-menu-button';
+mobileMenuButton.type = 'button';
+mobileMenuButton.setAttribute('aria-label', 'Open navigation menu');
+mobileMenuButton.setAttribute('aria-expanded', 'false');
+mobileMenuButton.innerHTML = '<span></span><span></span><span></span>';
+document.querySelector('.topbar').prepend(mobileMenuButton);
+const mobileMenuOverlay = document.createElement('div');
+mobileMenuOverlay.className = 'mobile-menu-overlay';
+mobileMenuOverlay.hidden = true;
+document.body.appendChild(mobileMenuOverlay);
+const setMobileMenu = (isOpen) => {
+  document.body.classList.toggle('mobile-menu-open', isOpen);
+  mobileMenuOverlay.hidden = !isOpen;
+  mobileMenuButton.setAttribute('aria-expanded', String(isOpen));
+  mobileMenuButton.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+};
+mobileMenuButton.addEventListener('click', () => setMobileMenu(!document.body.classList.contains('mobile-menu-open')));
+mobileMenuOverlay.addEventListener('click', () => setMobileMenu(false));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMobileMenu(false); });
 const todayISO = new Date().toISOString().slice(0, 10);
 document.getElementById('workDateInput').value = todayISO;
 document.getElementById('kraDateInput').value = todayISO;
@@ -228,7 +255,7 @@ document.querySelectorAll('.theme-choice').forEach((choice) => choice.addEventLi
 }));
 document.body.className = localStorage.getItem('daymark-theme') === 'mint' ? 'theme-mint' : localStorage.getItem('daymark-theme') === 'ink' ? 'theme-ink' : '';
 navItems.forEach((item) => item.addEventListener('click', () => {
-  const pages = { overview: 'index.html', daily: 'daily-logs.html', kras: 'kras.html', insights: 'insights.html' };
+  const pages = { overview: 'index.html', daily: 'daily-logs.html', kras: 'kras.html', attendance: 'attendance.html', insights: 'insights.html' };
   const view = item.id.replace('Nav', '');
   window.location.href = pages[view] || 'index.html';
 }));
@@ -240,6 +267,24 @@ document.getElementById('focusLogButton').addEventListener('click', () => {
 document.getElementById('historyButton').addEventListener('click', () => showToast(`${entries.length} work entries in your log`));
 document.getElementById('filterButton').addEventListener('click', () => showToast('Showing all activity'));
 document.getElementById('todayButton').addEventListener('click', () => showToast('You are viewing today'));
+const attendanceDateKey = () => new Date().toISOString().slice(0, 10);
+const attendanceRef = () => doc(db, 'users', currentUser.uid, 'attendance', attendanceDateKey());
+const formatDuration = (milliseconds) => { const seconds = Math.max(0, Math.floor(milliseconds / 1000)); return `${String(Math.floor(seconds / 3600)).padStart(2, '0')}:${String(Math.floor(seconds % 3600 / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; };
+const updateAttendanceUi = () => {
+  const clockIn = todayAttendance?.clockIn?.toDate?.();
+  const clockOut = todayAttendance?.clockOut?.toDate?.();
+  const isActive = Boolean(clockIn && !clockOut);
+  attendanceStatus.textContent = isActive ? 'Clocked in' : clockOut ? 'Attendance complete' : 'Ready to clock in';
+  clockInButton.disabled = Boolean(clockIn);
+  clockOutButton.disabled = !isActive;
+  if (attendanceTimerId) window.clearInterval(attendanceTimerId);
+  const tick = () => { attendanceTimer.textContent = formatDuration((clockOut || new Date()) - (clockIn || new Date())); };
+  tick();
+  if (isActive) attendanceTimerId = window.setInterval(tick, 1000);
+};
+const loadTodayAttendance = async () => { if (!currentUser) return; const snapshot = await getDoc(attendanceRef()); todayAttendance = snapshot.exists() ? snapshot.data() : null; updateAttendanceUi(); };
+clockInButton.addEventListener('click', async () => { clockInButton.disabled = true; try { await setDoc(attendanceRef(), { date: attendanceDateKey(), clockIn: serverTimestamp(), clockOut: null, updatedAt: serverTimestamp() }, { merge: true }); await loadTodayAttendance(); showToast('Clocked in successfully'); } catch (error) { clockInButton.disabled = false; showToast('Could not clock in. Check your connection.'); console.error('Attendance clock-in error:', error); } });
+clockOutButton.addEventListener('click', async () => { clockOutButton.disabled = true; try { await setDoc(attendanceRef(), { clockOut: serverTimestamp(), updatedAt: serverTimestamp() }, { merge: true }); await loadTodayAttendance(); showToast('Clocked out. Attendance saved.'); } catch (error) { clockOutButton.disabled = false; showToast('Could not clock out. Check your connection.'); console.error('Attendance clock-out error:', error); } });
 workInput.addEventListener('keydown', (event) => {
   if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') form.requestSubmit();
 });
@@ -258,6 +303,7 @@ onAuthStateChanged(auth, async (user) => {
     document.getElementById('greetingUsername').textContent = `${profile.data().username}.`;
     await loadEntries();
     await loadKras();
+    await loadTodayAttendance();
   } catch (error) {
     console.error('Firestore workspace load error:', error.code, error.message);
     showToast(error.code === 'permission-denied' ? 'Deploy firestore.rules in Firebase Console first.' : 'Could not load your workspace.');

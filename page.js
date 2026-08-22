@@ -8,11 +8,33 @@ const db = getFirestore(firebaseApp);
 const page = document.body.dataset.page;
 const adminEmail = 'dinesh@cashinvoice.in';
 const content = document.getElementById('pageContent');
+const pageNav = document.querySelector('.nav-list');
+if (pageNav && !pageNav.querySelector('[data-attendance-link]')) pageNav.insertAdjacentHTML('beforeend', `<a class="nav-item${page === 'attendance' ? ' active' : ''}" data-attendance-link href="attendance.html"><span>&#9716;</span>Attendance</a>`);
 const sharedPageStyles = document.createElement('link');
 sharedPageStyles.rel = 'stylesheet';
 sharedPageStyles.href = 'pages.css';
 document.head.appendChild(sharedPageStyles);
 let entries = [];
+const mobileMenuButton = document.createElement('button');
+mobileMenuButton.className = 'mobile-menu-button';
+mobileMenuButton.type = 'button';
+mobileMenuButton.setAttribute('aria-label', 'Open navigation menu');
+mobileMenuButton.setAttribute('aria-expanded', 'false');
+mobileMenuButton.innerHTML = '<span></span><span></span><span></span>';
+document.querySelector('.topbar').prepend(mobileMenuButton);
+const mobileMenuOverlay = document.createElement('div');
+mobileMenuOverlay.className = 'mobile-menu-overlay';
+mobileMenuOverlay.hidden = true;
+document.body.appendChild(mobileMenuOverlay);
+const setMobileMenu = (isOpen) => {
+  document.body.classList.toggle('mobile-menu-open', isOpen);
+  mobileMenuOverlay.hidden = !isOpen;
+  mobileMenuButton.setAttribute('aria-expanded', String(isOpen));
+  mobileMenuButton.setAttribute('aria-label', isOpen ? 'Close navigation menu' : 'Open navigation menu');
+};
+mobileMenuButton.addEventListener('click', () => setMobileMenu(!document.body.classList.contains('mobile-menu-open')));
+mobileMenuOverlay.addEventListener('click', () => setMobileMenu(false));
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape') setMobileMenu(false); });
 const buttonTextStyles = document.createElement('style');
 buttonTextStyles.textContent = '.nav-item, .primary-button { text-decoration: none; }';
 document.head.appendChild(buttonTextStyles);
@@ -50,15 +72,47 @@ function renderInsights(period = 'weekly') {
   content.querySelectorAll('.period-tabs button').forEach((button) => button.addEventListener('click', () => renderInsights(button.dataset.period)));
 }
 
+const localDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const formatAttendanceTime = (timestamp) => timestamp?.toDate ? timestamp.toDate().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '--';
+const formatAttendanceDuration = (milliseconds) => { const totalMinutes = Math.max(0, Math.floor(milliseconds / 60000)); return `${Math.floor(totalMinutes / 60)}h ${String(totalMinutes % 60).padStart(2, '0')}m`; };
+let attendanceRecords = new Map();
+let attendanceMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+let selectedAttendanceDate = localDateKey(new Date());
+
+function renderAttendance() {
+  const year = attendanceMonth.getFullYear();
+  const month = attendanceMonth.getMonth();
+  const monthName = attendanceMonth.toLocaleDateString([], { month: 'long', year: 'numeric' });
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const cells = [];
+  for (let index = 0; index < firstDay; index += 1) cells.push('<span class="calendar-day empty"></span>');
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const key = localDateKey(new Date(year, month, day));
+    const record = attendanceRecords.get(key);
+    const classes = ['calendar-day', key === selectedAttendanceDate ? 'selected' : '', record?.clockIn ? 'marked' : ''].filter(Boolean).join(' ');
+    cells.push(`<button class="${classes}" data-attendance-date="${key}" type="button"><span>${day}</span>${record?.clockIn ? '<i></i>' : ''}</button>`);
+  }
+  const selectedRecord = attendanceRecords.get(selectedAttendanceDate);
+  const selectedDate = new Date(`${selectedAttendanceDate}T00:00:00`);
+  const duration = selectedRecord?.clockIn?.toDate && selectedRecord?.clockOut?.toDate ? selectedRecord.clockOut.toDate() - selectedRecord.clockIn.toDate() : null;
+  content.innerHTML = `<div class="page-hero"><div><p class="eyebrow">YOUR TIME RECORD</p><h1>Attendance</h1><p>Keep your workday visible, one clock-in at a time.</p></div><span class="period-label">${attendanceRecords.size} recorded day${attendanceRecords.size === 1 ? '' : 's'}</span></div><section class="attendance-calendar-layout"><div class="attendance-calendar panel"><div class="calendar-toolbar"><button class="calendar-nav" id="previousMonth" type="button" aria-label="Previous month">&#8592;</button><h2>${monthName}</h2><button class="calendar-nav" id="nextMonth" type="button" aria-label="Next month">&#8594;</button></div><div class="calendar-weekdays"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div><div class="calendar-grid">${cells.join('')}</div><div class="calendar-legend"><span><i class="legend-dot"></i>Attendance recorded</span></div></div><aside class="attendance-detail panel"><p class="eyebrow">SELECTED DAY</p><h2>${selectedDate.toLocaleDateString([], { weekday: 'long' })}</h2><strong class="attendance-detail-date">${selectedDate.toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' })}</strong>${selectedRecord?.clockIn ? `<div class="attendance-time-row"><span><i class="time-dot in"></i>Clock in</span><strong>${formatAttendanceTime(selectedRecord.clockIn)}</strong></div><div class="attendance-time-row"><span><i class="time-dot out"></i>Clock out</span><strong>${formatAttendanceTime(selectedRecord.clockOut)}</strong></div><div class="attendance-duration"><span>Total worked</span><strong>${duration === null ? 'In progress' : formatAttendanceDuration(duration)}</strong></div>` : '<div class="attendance-empty"><span class="empty-calendar-icon">&#9716;</span><strong>No attendance recorded</strong><p>Clock in from your overview to mark this day.</p></div>'}</aside></section>`;
+  content.querySelector('#previousMonth').addEventListener('click', () => { attendanceMonth = new Date(year, month - 1, 1); renderAttendance(); });
+  content.querySelector('#nextMonth').addEventListener('click', () => { attendanceMonth = new Date(year, month + 1, 1); renderAttendance(); });
+  content.querySelectorAll('[data-attendance-date]').forEach((button) => button.addEventListener('click', () => { selectedAttendanceDate = button.dataset.attendanceDate; renderAttendance(); }));
+}
+
 async function loadWorkspace(user) {
   const profile = await getDoc(doc(db, 'users', user.uid));
   if (!profile.exists() || !profile.data().username) { window.location.href = 'index.html'; return; }
-  const [workSnapshot, kraSnapshot] = await Promise.all([
+  const [workSnapshot, kraSnapshot, attendanceSnapshot] = await Promise.all([
     getDocs(query(collection(db, 'users', user.uid, 'workLogs'), orderBy('createdAt', 'desc'))),
-    getDocs(query(collection(db, 'users', user.uid, 'kras'), orderBy('createdAt', 'asc')))
+    getDocs(query(collection(db, 'users', user.uid, 'kras'), orderBy('createdAt', 'asc'))),
+    page === 'attendance' ? getDocs(collection(db, 'users', user.uid, 'attendance')) : Promise.resolve(null)
   ]);
   entries = workSnapshot.docs.map((item) => item.data());
   kras = kraSnapshot.docs.map((item) => item.data());
+  if (page === 'attendance') { attendanceRecords = new Map(attendanceSnapshot.docs.map((item) => [item.id, item.data()])); renderAttendance(); }
   document.getElementById('username').textContent = profile.data().username;
   document.querySelectorAll('.avatar').forEach((avatar) => { avatar.textContent = user.email.slice(0, 2).toUpperCase(); });
   if (page === 'daily') renderDaily(profile.data().username);

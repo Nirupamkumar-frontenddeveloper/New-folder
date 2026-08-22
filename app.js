@@ -26,7 +26,9 @@ const attendanceStatus = document.getElementById('attendanceStatus');
 const attendanceTimer = document.getElementById('attendanceTimer');
 const clockInButton = document.getElementById('clockInButton');
 const clockOutButton = document.getElementById('clockOutButton');
-document.getElementById('attendanceDateLabel').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+const attendanceTimeZone = 'Asia/Kolkata';
+const attendanceDateKey = (date = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: attendanceTimeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+document.getElementById('attendanceDateLabel').textContent = new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', timeZone: attendanceTimeZone });
 let todayAttendance;
 let attendanceTimerId;
 document.getElementById('authSwitch').style.display = 'none';
@@ -267,7 +269,6 @@ document.getElementById('focusLogButton').addEventListener('click', () => {
 document.getElementById('historyButton').addEventListener('click', () => showToast(`${entries.length} work entries in your log`));
 document.getElementById('filterButton').addEventListener('click', () => showToast('Showing all activity'));
 document.getElementById('todayButton').addEventListener('click', () => showToast('You are viewing today'));
-const attendanceDateKey = () => new Date().toISOString().slice(0, 10);
 const attendanceRef = () => doc(db, 'users', currentUser.uid, 'attendance', attendanceDateKey());
 const formatDuration = (milliseconds) => { const seconds = Math.max(0, Math.floor(milliseconds / 1000)); return `${String(Math.floor(seconds / 3600)).padStart(2, '0')}:${String(Math.floor(seconds % 3600 / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`; };
 const updateAttendanceUi = () => {

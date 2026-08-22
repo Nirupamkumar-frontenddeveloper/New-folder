@@ -72,12 +72,16 @@ function renderInsights(period = 'weekly') {
   content.querySelectorAll('.period-tabs button').forEach((button) => button.addEventListener('click', () => renderInsights(button.dataset.period)));
 }
 
+const attendanceTimeZone = 'Asia/Kolkata';
 const localDateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-const formatAttendanceTime = (timestamp) => timestamp?.toDate ? timestamp.toDate().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '--';
-const formatAttendanceDuration = (milliseconds) => { const totalMinutes = Math.max(0, Math.floor(milliseconds / 60000)); return `${Math.floor(totalMinutes / 60)}h ${String(totalMinutes % 60).padStart(2, '0')}m`; };
+const indiaDateKey = (date = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: attendanceTimeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(date);
+const formatAttendanceTime = (timestamp) => timestamp?.toDate ? timestamp.toDate().toLocaleTimeString([], { timeZone: attendanceTimeZone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) : '--';
+const formatAttendanceDuration = (milliseconds) => { const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000)); return `${String(Math.floor(totalSeconds / 3600)).padStart(2, '0')}:${String(Math.floor(totalSeconds % 3600 / 60)).padStart(2, '0')}:${String(totalSeconds % 60).padStart(2, '0')}`; };
 let attendanceRecords = new Map();
-let attendanceMonth = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-let selectedAttendanceDate = localDateKey(new Date());
+const currentIndiaDate = indiaDateKey();
+const currentIndiaDateParts = currentIndiaDate.split('-').map(Number);
+let attendanceMonth = new Date(currentIndiaDateParts[0], currentIndiaDateParts[1] - 1, 1);
+let selectedAttendanceDate = currentIndiaDate;
 
 function renderAttendance() {
   const year = attendanceMonth.getFullYear();
